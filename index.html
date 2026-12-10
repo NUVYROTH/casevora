@@ -396,7 +396,7 @@ label b,.fsec b{color:#b42318}
 <li>有照片時，盡可能保留產品外觀、包裝、封口及異物位置的影像。</li>
 </ul></div>
 <div class="grid">
-<div><label>案件編號</label><div class="ctype" role="radiogroup" aria-label="案件類型"><label><input type="radio" name="ctype" value="QA"> QA（異物、破包等）</label><label><input type="radio" name="ctype" value="RD"> RD（酸敗、風味）</label></div><input id="no" placeholder="請先填日期、選 QA 或 RD（格式 YYYYMM-QA-001）" autocomplete="off"><div class="status" id="noHint" style="margin-top:4px">格式 YYYYMM-QA／RD-流水號；流水號依 QA、RD 各自往下接（不會每月重來）。第一次使用請把編號改成公司目前的下一號，之後會自動接續。</div></div>
+<div><label>案件編號</label><div class="ctype" role="radiogroup" aria-label="案件類型"><label><input type="radio" name="ctype" value="QA"> QA（異物、破包等）</label><label><input type="radio" name="ctype" value="RD"> RD（酸敗、風味）</label></div><input id="no" placeholder="請先填日期、選 QA 或 RD（格式 YYYYMM-QA-001）" autocomplete="off"><div class="status" id="noHint" style="margin-top:4px">格式 YYYYMM-QA／RD-流水號；流水號依 QA、RD 各自往下接（換月不重來，跨年從 001 重新開始）。第一次使用請把編號改成公司目前的下一號，之後會自動接續。</div></div>
 <div><label>客訴日期 <b>*</b></label><input id="date" type="date"><div class="status" style="margin-top:4px">補登舊案件請改成實際日期</div></div>
 <div><label>客訴來源（客戶／通路／消費者）</label><input id="src"></div>
 <div><label>業務人員</label><input id="rec"></div>
@@ -629,7 +629,7 @@ label b,.fsec b{color:#b42318}
 </ul>
 <h4 class="gh">操作步驟</h4>
 <ol>
-<li>按「＋ 新增案件」，先選案件類型 <b>QA</b>（異物、破包等）或 <b>RD</b>（酸敗、風味），案件編號會自動產生「YYYYMM-QA／RD-流水號」（流水號依 QA、RD 各自往下接，不會每月重來；第一次使用請把編號改成公司目前的下一號，之後自動接續；已用過的編號不能重複）。再填寫客訴日期、產品名稱、批號、異常描述，必要時上傳照片（每件最多 4 張）。照片放大後可按「複製圖片」貼到 Word，或「下載圖片」存檔（不要用右鍵複製，貼到 Word 可能是空白）。</li>
+<li>按「＋ 新增案件」，先選案件類型 <b>QA</b>（異物、破包等）或 <b>RD</b>（酸敗、風味），案件編號會自動產生「YYYYMM-QA／RD-流水號」（流水號依 QA、RD 各自往下接，換月不會重來，每年 1 月從 001 重新開始；第一次使用請把編號改成公司目前的下一號，之後自動接續；已用過的編號不能重複）。再填寫客訴日期、產品名稱、批號、異常描述，必要時上傳照片（每件最多 4 張）。照片放大後可按「複製圖片」貼到 Word，或「下載圖片」存檔（不要用右鍵複製，貼到 Word 可能是空白）。</li>
 <li>整理有三種方式，選一種用就好：「範本整理」只用你填的資料整理；「複製 AI 提示詞」可貼到你慣用的 AI 工具，再把回覆貼回來套用；claude.ai 版還能直接按「產生分析」。結果都顯示在右欄，<b>不會儲存</b>，請查證後再自己修改左欄內容。AI（複製提示詞或產生分析）也會建議<b>人機料法環</b>的分類與依據，只是調查方向，不是確定原因；不會自動勾選，查證後請自己在「原因」勾選。「七、客訴回函草稿」固定三段：查核結果（有依據才寫「經確認」，否則寫「初步判斷」或「查核中」）、改善措施（「針對本次客訴，……」）、感謝結語；【】的地方請補上再寄出。</li>
 <li>按「儲存」。之後可從清單點「編輯」或小照片，繼續更新案件內容。</li>
 <li>「匯出此案件 Word」：檔名是「客訴案件_編號_產品名稱_異常類別」，內容用標楷體排版（基本資料表格、各段標題、編號縮排、追蹤表格、回函書信格式），可直接列印或寄出前修改。</li>
@@ -1860,20 +1860,20 @@ function calcNo(date,kind,tag){
   CASES.forEach(c=>{if(c.kind===kind&&typeof c.no==='string'&&c.no.startsWith(pre)){const n=parseInt(c.no.slice(pre.length),10);if(n>mx)mx=n}});
   return pre+String(mx+1).padStart(3,'0');
 }
-// 客訴案件編號：YYYYMM-QA／RD-流水號。流水號依 QA、RD 各自延續（含已刪除、已占用的編號，不會重複），不分月、不分年
+// 客訴案件編號：YYYYMM-QA／RD-流水號。流水號依 QA、RD 各自延續（含已刪除、已占用的編號，不會重複），不分月；每年 1 月重新從 001 開始
 const NO_RE=/^(\d{6})-(QA|RD)-(\d{3,})$/;
 let noManual=false,ctypeManual=false;
 const ctypeOf=()=>{const r=document.querySelector('input[name=ctype]:checked');return r?r.value:''};
 const setCtype=v=>{document.querySelectorAll('input[name=ctype]').forEach(r=>r.checked=r.value===v)};
 function calcNoQ(date,type,exceptId){if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||!type)return '';let mx=0;
-  CASES.forEach(c=>{if(c.kind!=='客訴'||c.id===exceptId)return;const m=NO_RE.exec(String(c.no||''));if(m&&m[2]===type){const n=parseInt(m[3],10);if(n>mx)mx=n}});
+  CASES.forEach(c=>{if(c.kind!=='客訴'||c.id===exceptId)return;const m=NO_RE.exec(String(c.no||''));if(m&&m[2]===type&&m[1].slice(0,4)===date.slice(0,4)){const n=parseInt(m[3],10);if(n>mx)mx=n}});
   return date.slice(0,4)+date.slice(5,7)+'-'+type+'-'+String(mx+1).padStart(3,'0')}
 function updNo(){if(editId||noManual)return;$('no').value=calcNoQ($('date').value,ctypeOf())}
 // 依異常類別預選類型（使用者自己點過就不再改）：酸敗、風味 → RD，其餘（異物、破包等）→ QA
 function autoCtype(){if(editId||ctypeManual)return;setCtype($('fcat').value==='酸敗/風味'?'RD':'QA');updNo()}
 $('date').addEventListener('change',updNo);$('date').addEventListener('input',updNo);
 $('no').addEventListener('input',()=>{noManual=!!$('no').value.trim()});
-document.querySelectorAll('input[name=ctype]').forEach(r=>r.addEventListener('change',()=>{ctypeManual=true;if(!editId&&!noManual)updNo();else if(editId){const m=NO_RE.exec($('no').value.trim());$('noHint').textContent=m&&m[2]!==ctypeOf()?'已改類型；舊案件編號不會自動改，要改請直接修改編號。':'格式 YYYYMM-QA／RD-流水號；流水號依 QA、RD 各自往下接。'}}));
+document.querySelectorAll('input[name=ctype]').forEach(r=>r.addEventListener('change',()=>{ctypeManual=true;if(!editId&&!noManual)updNo();else if(editId){const m=NO_RE.exec($('no').value.trim());$('noHint').textContent=m&&m[2]!==ctypeOf()?'已改類型；舊案件編號不會自動改，要改請直接修改編號。':'格式 YYYYMM-QA／RD-流水號；流水號依 QA、RD 各自往下接，跨年從 001 重新開始。'}}));
 $('fcat').addEventListener('change',autoCtype);
 function showView(v){$('trashView').hidden=v!=='trash';$('listView').hidden=v!=='list';$('formView').hidden=v!=='form';window.scrollTo({top:0})}
 let snapC='',snapV='';
@@ -1884,7 +1884,7 @@ pendingSt=null;keepC.clear();$('photoMsg').textContent='';
   editId=c?c.id:null;
   const f=(c&&c.form)||{},inp=f.inputs||{};
   FK.forEach(k=>{let x=inp[k];if(x==null&&c)x=({no:c.no,date:c.date,prod:c.item,lot:c.lot})[k];$(k).value=x||''});syncResp();
-  noManual=false;ctypeManual=false;$('noHint').textContent='格式 YYYYMM-QA／RD-流水號；流水號依 QA、RD 各自往下接（不會每月重來）。第一次使用請把編號改成公司目前的下一號，之後會自動接續。';
+  noManual=false;ctypeManual=false;$('noHint').textContent='格式 YYYYMM-QA／RD-流水號；流水號依 QA、RD 各自往下接（換月不重來，跨年從 001 重新開始）。第一次使用請把編號改成公司目前的下一號，之後會自動接續。';
   setCtype(c?(inp.ctype||((NO_RE.exec(String(c.no||''))||[])[2])||''):'');
   if(!c){$('date').value=todayLocal()}
   photos.forEach(p=>URL.revokeObjectURL(p.url));photos=[];drawThumbs();
